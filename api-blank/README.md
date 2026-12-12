@@ -181,3 +181,17 @@ La migración para hacer obligatoria la columna `lista_id` se resolvió creando 
 
 ### Punto 7: Transacciones (ACID)
 En la operación de mover favoritos entre listas, utilizamos la anotación `@Transactional` en la capa de servicios. Si no la usáramos y ocurriera un fallo (por ejemplo, se corta la base de datos o hay un error de red) justo después de reasignar los favoritos pero antes de borrar la lista origen, la base de datos quedaría en un estado inconsistente (una lista origen vacía que nunca se borró, o favoritos duplicados/huérfanos). Gracias a la propiedad de **Atomicidad** (la 'A' de ACID), `@Transactional` garantiza que ambas escrituras sean un paquete indivisible: o se aplican todas con éxito, o se hace un *Rollback* automático y la base de datos vuelve a su estado original sin cambios a medias.
+
+## Ubicación de las evidencias del TP2
+
+Además de la configuración y las justificaciones teóricas incluidas en este `README`, el resto de la evidencia solicitada en la consigna se encuentra distribuida en los siguientes archivos del repositorio:
+
+* **Migraciones versionadas de Flyway (V1 a V4):** [`src/main/resources/db/migration/`](src/main/resources/db/migration/)
+* **Colección de pruebas HTTP (casos de éxito y error de `productos`, `favoritos`, `listas` y `mover-favoritos`):** [`pruebas.http`](pruebas.http)
+* **Capturas de pantalla de pruebas y verificación en PostgreSQL (pgAdmin):** carpeta [`capturas tp2/`](capturas%20tp2/)
+  * [PostgreSQL antes de mover favoritos](capturas%20tp2/postgre%20captura,%20antes%20de%20mudar%20de%20lista.png)
+  * [Caso de éxito: `POST /api/listas/3/mover-favoritos` (`200 OK`)](capturas%20tp2/caso%20exito-mover%20favoritos%20de%20lista%203%20a%201.png)
+  * [Verificación: lista origen eliminada (`GET /api/listas/3` -> `404`)](capturas%20tp2/caso%20exito-no%20existe%20la%20lista%20con%20id%203%20porque%20la%20eliminamos%20.png)
+  * [PostgreSQL después de mover favoritos a la lista 1](capturas%20tp2/postgre%20captura%20actualizada%20favoritos%20en%20lista%201.png)
+  * [Caso de error: mover a lista inexistente (`destinoId: 999` -> `404`)](capturas%20tp2/caso%20error-no%20existe%20la%20lista%20con%20id%20999.png)
+* **Swagger UI navegable (`productos`, `favoritos` y `listas`):** disponible al levantar la app en `http://localhost:8080/swagger-ui.html`.
